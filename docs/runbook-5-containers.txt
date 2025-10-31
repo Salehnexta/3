@@ -1,0 +1,132 @@
+NAE-2 Learning Services - Production Runbook
+
+=== OVERVIEW ===
+5 learning services for AI knowledge management and optimization
+Profile: "learning" (optional deployment alongside core 9 services)
+
+=== SERVICES ===
+
+1. nae2-rag-learner (Port 7004)
+   Purpose: RAG knowledge ingestion, document processing, vector embeddings
+   Dependencies: PostgreSQL+pgvector, Redis, OpenAI API
+   Start: make build-rag && make run-rag
+   Stop: make clean-rag
+   Logs: make logs-rag
+   Health: curl http://localhost:7004/health
+   Resources: 2 CPU, 2GB RAM
+
+2. nae2-langgraph-orchestrator (Port 7003)
+   Purpose: LangGraph workflow orchestration, multi-step AI reasoning
+   Dependencies: PostgreSQL, Redis, AI Engine, OpenAI API
+   Start: make build-orchestrator && make run-orchestrator
+   Stop: make clean-orchestrator
+   Logs: make logs-orchestrator
+   Health: curl http://localhost:7003/health
+   Resources: 2 CPU, 2GB RAM
+
+3. nae2-feedback-processor (Port 7005)
+   Purpose: User feedback collection, quality assessment, learning signals
+   Dependencies: PostgreSQL, Redis, RabbitMQ, OpenAI API
+   Start: make build-feedback && make run-feedback
+   Stop: make clean-feedback
+   Logs: make logs-feedback
+   Health: curl http://localhost:7005/health
+   Test: curl -X POST http://localhost:7005/api/v1/feedback -H "Content-Type: application/json" -d '{"rating":5,"text":"test"}'
+   Resources: 1 CPU, 1GB RAM
+
+4. nae2-skills-autotuner (Port 7006)
+   Purpose: AI optimization, performance tuning, model improvement
+   Dependencies: PostgreSQL, Redis
+   Start: docker-compose --env-file .env.test build nae2-skills-autotuner && docker-compose --env-file .env.test up -d nae2-skills-autotuner
+   Stop: docker-compose --env-file .env.test stop nae2-skills-autotuner
+   Health: curl http://localhost:7006/health
+   Resources: 1 CPU, 1GB RAM
+
+5. nae2-connectors (Port 7008)
+   Purpose: External data source connectors (arXiv, RSS, APIs)
+   Dependencies: Redis
+   Start: docker-compose --env-file .env.test build nae2-connectors && docker-compose --env-file .env.test up -d nae2-connectors
+   Stop: docker-compose --env-file .env.test stop nae2-connectors
+   Health: curl http://localhost:7008/health
+   Test: curl http://localhost:7008/api/v1/sources
+   Resources: 1 CPU, 1GB RAM
+
+=== DEPLOYMENT ===
+
+Start all learning services:
+  docker-compose --env-file .env.test --profile learning up -d
+
+Start core services only (excludes learning):
+  docker-compose --env-file .env.test up -d
+
+Stop all learning services:
+  docker-compose --env-file .env.test --profile learning down
+
+=== ROLLBACK ===
+
+Individual service:
+  docker-compose --env-file .env.test stop <service-name>
+  docker-compose --env-file .env.test rm -f <service-name>
+
+All learning services:
+  docker-compose --env-file .env.test --profile learning down
+  docker-compose --env-file .env.test up -d
+
+=== KNOWN ISSUES ===
+
+1. nae2-rag-learner:
+   - First startup: 40s (pgvector extension check)
+   - Requires OPENAI_API_KEY environment variable
+   - pgvector extension must be enabled in PostgreSQL
+
+2. nae2-langgraph-orchestrator:
+   - LangChain dependency resolution requires compatible versions
+   - 40s startup time for workflow engine initialization
+   - Requires OPENAI_API_KEY
+
+3. nae2-feedback-processor:
+   - RabbitMQ connection retry: 30s timeout
+   - Requires feedback schema in PostgreSQL
+
+4. nae2-skills-autotuner:
+   - Requires historical performance data for optimization
+   - Cold start: 20s
+
+5. nae2-connectors:
+   - External API rate limits apply
+   - RSS feed parsing may timeout on slow sources
+
+=== SECURITY ===
+
+- All services run as non-root user (uid 1001)
+- No secrets in images (verified with docker history)
+- Minimal volumes (data/logs only where needed)
+- Resource limits enforced
+- Healthchecks configured (30s interval)
+
+=== MONITORING ===
+
+All services expose:
+- /health endpoint (healthcheck)
+- /metrics endpoint (Prometheus)
+- Structured JSON logs (structlog)
+
+Prometheus scraping:
+  Add to prometheus.yml scrape_configs for ports 7003-7008
+
+=== TROUBLESHOOTING ===
+
+Service won't start:
+  1. Check logs: docker logs <service-name>
+  2. Verify dependencies: docker ps | grep -E "(postgres|redis|rabbitmq)"
+  3. Check environment: docker inspect <service-name> | jq '.[0].Config.Env'
+
+Health check failing:
+  1. Wait for start_period to complete
+  2. Check port binding: netstat -an | grep <port>
+  3. Test manually: curl -v http://localhost:<port>/health
+
+Dependency connection issues:
+  1. Verify network: docker network inspect nae-network
+  2. Test connectivity: docker exec <service-name> nc -zv <dependency> <port>
+  3. Check DNS: docker exec <service-name> nslookup <dependency>

@@ -1,0 +1,35 @@
+NAE-2 Learning Services - Complete Runbook
+
+DEPLOYMENT:
+All services use profile "learning" for optional deployment
+Start all: docker-compose --env-file .env.test --profile learning up -d
+Start core only: docker-compose --env-file .env.test up -d (excludes learning services)
+
+SERVICES:
+1. nae2-rag-learner (7004) - RAG knowledge ingestion
+2. nae2-langgraph-orchestrator (7003) - Workflow orchestration
+3. nae2-feedback-processor (7005) - Feedback collection
+4. nae2-skills-autotuner (7006) - AI optimization
+5. nae2-connectors (7008) - External data sources
+
+HEALTH CHECKS:
+curl http://localhost:7004/health
+curl http://localhost:7003/health
+curl http://localhost:7005/health
+curl http://localhost:7006/health
+curl http://localhost:7008/health
+
+ROLLBACK:
+docker-compose --profile learning down
+docker-compose up -d (core services only)
+
+SECURITY:
+- All services run as non-root user (uid 1001)
+- No secrets in images (verified with docker history)
+- Minimal volumes (data/logs only)
+- Resource limits enforced
+- Healthchecks configured
+
+MONITORING:
+All services expose /metrics endpoint for Prometheus
+Structured logging with structlog (JSON format)

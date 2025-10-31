@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NAE-2 AI Venture Capital Analyst - Real-time startup analysis and investment insights" />
+  <meta name="theme-color" content="#667eea" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:3002;" />
+  <title>NAE-2 AI Analyst • Venture Capital Intelligence</title>
+  <!-- Load Tailwind CSS from CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Use Inter font family -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    /* Custom scrollbar for chat area */
+    #chat-history::-webkit-scrollbar {
+      width: 6px;
+    }
+    #chat-history::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 3px;
+    }
+    #chat-history::-webkit-scrollbar-track {
+      background-color: #f1f5f9;
+    }
+  </style>
+</head>
+<body class="h-screen flex items-center justify-center p-4">
+
+  <!-- Skip to main content for accessibility -->
+  <a href="#chat-history" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-50">Skip to chat</a>
+
+  <!-- Logout Button (Top Right) -->
+  <button onclick="logout()" class="absolute top-4 right-4 px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-lg transition duration-150 flex items-center space-x-2 backdrop-blur-sm border border-white border-opacity-30">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+    </svg>
+    <span class="text-sm font-medium">Logout</span>
+  </button>
+
+  <!-- Main Chat Container -->
+  <div id="chat-app" class="bg-white shadow-2xl rounded-xl flex flex-col max-w-4xl w-full h-[90vh] md:h-[85vh] border border-gray-100">
+
+    <!-- Header -->
+    <header class="p-4 border-b border-gray-200 flex items-center justify-between">
+      <h1 class="text-xl font-semibold text-gray-800 flex items-center">
+        <svg class="w-6 h-6 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM5 9a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1zm3 4a1 1 0 100 2h4a1 1 0 100-2H8z"></path>
+        </svg>
+        NAE-2 AI Analyst
+      </h1>
+      <div class="flex items-center space-x-2">
+        <div class="flex items-center space-x-1">
+          <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          <span class="text-xs text-gray-500">Live</span>
+        </div>
+        <span id="user-display" class="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">Loading...</span>
+      </div>
+    </header>
+
+    <!-- Chat History Area -->
+    <div id="chat-history" class="flex-grow overflow-y-auto p-4" role="main" aria-label="Chat conversation history">
+      <!-- Static loading and error elements -->
+      <div id="loading-initial" class="flex flex-col items-center justify-center p-8 space-y-4" aria-live="polite">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <p class="text-sm text-gray-500">Loading NAE-2 AI Analyst...</p>
+      </div>
+      <div id="error-message" class="hidden text-center p-4 text-red-500 bg-red-50 rounded-lg mx-4" role="alert" aria-live="assertive"></div>
+
+      <!-- Dynamic messages container -->
+      <div id="message-container" class="space-y-4">
+        <!-- Welcome message will be added by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-4 border-t border-gray-200">
+      <form onsubmit="event.preventDefault(); sendMessage(); return false;" role="form" aria-label="Chat message form">
+        <div class="flex items-center space-x-3">
+          <label for="user-input" class="sr-only">Enter your message for AI analysis</label>
+          <textarea
+            id="user-input"
+            rows="1"
+            placeholder="Ask about startups, funding, or market analysis..."
+            class="flex-grow p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition resize-none overflow-hidden text-sm"
+            oninput="autoExpand(this)"
+            onkeypress="handleKeyPress(event)"
+            aria-describedby="input-help"
+            maxlength="2000"
+          ></textarea>
+          <button
+            id="send-button"
+            type="submit"
+            aria-label="Send message"
+            class="p-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+          </button>
+        </div>
+        <p id="input-help" class="mt-2 text-xs text-gray-400 text-center">
+          Powered by OpenAI GPT-4 • Real-time venture capital analysis
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

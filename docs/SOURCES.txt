@@ -1,0 +1,76 @@
+NAE-2 Learning Services - Technical Sources
+
+=== CONTAINER-1: nae2-rag-learner ===
+1. https://github.com/pgvector/pgvector
+   - PostgreSQL vector extension for similarity search
+   - Used for: Vector embeddings storage and retrieval
+   
+2. https://platform.openai.com/docs/guides/embeddings
+   - OpenAI Embeddings API documentation
+   - Used for: Text embedding generation
+   
+3. https://fastapi.tiangolo.com/advanced/async-sql-databases/
+   - FastAPI + SQLAlchemy async patterns
+   - Used for: Database connection pooling
+
+=== CONTAINER-2: nae2-langgraph-orchestrator ===
+1. https://langchain-ai.github.io/langgraph/
+   - LangGraph official documentation
+   - Used for: Workflow state machines and orchestration
+   
+2. https://python.langchain.com/docs/get_started/introduction
+   - LangChain core concepts and patterns
+   - Used for: Chain composition and agent design
+   
+3. https://github.com/langchain-ai/langchain/issues/15000
+   - Dependency resolution for langchain ecosystem
+   - Used for: Compatible version selection
+
+=== CONTAINER-3: nae2-feedback-processor ===
+1. https://pika.readthedocs.io/en/stable/
+   - Pika RabbitMQ client library
+   - Used for: Event publishing to message queue
+   
+2. https://fastapi.tiangolo.com/tutorial/request-forms/
+   - FastAPI form and JSON handling
+   - Used for: Feedback submission endpoints
+   
+3. https://prometheus.io/docs/instrumenting/clientlibs/
+   - Prometheus Python client
+   - Used for: Metrics collection and export
+
+=== CONTAINER-4: nae2-skills-autotuner ===
+1. https://numpy.org/doc/stable/reference/random/index.html
+   - NumPy random and optimization functions
+   - Used for: Performance optimization algorithms
+   
+2. https://docs.python.org/3/library/asyncio.html
+   - Python asyncio patterns
+   - Used for: Async task scheduling
+   
+3. https://scikit-learn.org/stable/modules/model_evaluation.html
+   - Model evaluation metrics
+   - Used for: Performance assessment
+
+=== CONTAINER-5: nae2-connectors ===
+1. https://feedparser.readthedocs.io/
+   - Universal feed parser for RSS/Atom
+   - Used for: RSS feed ingestion
+   
+2. https://www.crummy.com/software/BeautifulSoup/bs4/doc/
+   - Beautiful Soup web scraping
+   - Used for: HTML parsing and data extraction
+   
+3. https://www.python-httpx.org/
+   - HTTPX async HTTP client
+   - Used for: External API requests
+
+=== GENERAL REFERENCES ===
+1. https://docs.docker.com/develop/develop-images/dockerfile_best-practices/
+   - Docker best practices
+   
+2. https://12factor.net/
+   - Twelve-factor app methodology
+   
+3. https://owasp.org/www-project-docker-top-10/
+   - Docker security best practices

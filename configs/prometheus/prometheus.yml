@@ -1,0 +1,132 @@
+# Prometheus Configuration for NAE-2
+# Auto-discovery and monitoring of all 14 containers
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'nae-2'
+    environment: 'production'
+
+# Alerting configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+          # - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  # - "alerts/*.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # PostgreSQL database metrics via exporter
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+        labels:
+          service: 'database'
+          layer: 'storage'
+
+  # Redis cache metrics via exporter
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+        labels:
+          service: 'cache'
+          layer: 'storage'
+
+  # RabbitMQ message broker
+  - job_name: 'rabbitmq'
+    static_configs:
+      - targets: ['rabbitmq:15692']
+        labels:
+          service: 'message_broker'
+          layer: 'storage'
+
+  # AI Engine service
+  - job_name: 'ai-engine'
+    static_configs:
+      - targets: ['nae2-ai-engine:7001']
+        labels:
+          service: 'ai_engine'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics'
+
+  # LangGraph Orchestrator
+  - job_name: 'langgraph-orchestrator'
+    static_configs:
+      - targets: ['nae2-langgraph-orchestrator:7003']
+        labels:
+          service: 'orchestrator'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics'
+
+  # RAG Learner
+  - job_name: 'rag-learner'
+    static_configs:
+      - targets: ['nae2-rag-learner:7004']
+        labels:
+          service: 'rag_learner'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics'
+
+  # Learning Hub
+  - job_name: 'learning-hub'
+    static_configs:
+      - targets: ['learning-hub:7005']
+        labels:
+          service: 'learning_hub'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics'
+
+  # Model Router
+  - job_name: 'model-router'
+    static_configs:
+      - targets: ['nae2-model-router:7007']
+        labels:
+          service: 'model_router'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics'
+
+  # Specialization Pack
+  - job_name: 'specialization-pack'
+    static_configs:
+      - targets: ['nae2-specialization-pack:7009']
+        labels:
+          service: 'specialization_pack'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics'
+
+  # Connectors
+  - job_name: 'connectors'
+    static_configs:
+      - targets: ['nae2-connectors:7008']
+        labels:
+          service: 'connectors'
+          layer: 'integration'
+    metrics_path: '/metrics'
+
+  # Gateway
+  - job_name: 'gateway'
+    static_configs:
+      - targets: ['nae2-gateway:80']
+        labels:
+          service: 'gateway'
+          layer: 'integration'
+    metrics_path: '/metrics'
+
+  # Frontend
+  - job_name: 'frontend'
+    static_configs:
+      - targets: ['nae2-frontend:8080']
+        labels:
+          service: 'frontend'
+          layer: 'presentation'
+    metrics_path: '/metrics'

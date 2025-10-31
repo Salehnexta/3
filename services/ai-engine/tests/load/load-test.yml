@@ -1,0 +1,42 @@
+config:
+  target: 'http://localhost:7001'
+  phases:
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm up phase"
+    - duration: 120
+      arrivalRate: 10
+      name: "Normal load"
+    - duration: 60
+      arrivalRate: 20
+      name: "High load"
+    - duration: 30
+      arrivalRate: 50
+      name: "Spike load"
+  defaults:
+    headers:
+      Content-Type: 'application/json'
+
+scenarios:
+  - name: "Chat API Load Test"
+    weight: 70
+    flow:
+      - post:
+          url: "/api/chat"
+          json:
+            message: "What are the key factors for evaluating a SaaS startup investment?"
+
+  - name: "Analysis API Load Test"
+    weight: 20
+    flow:
+      - post:
+          url: "/api/analyze"
+          json:
+            text: "This is a sample startup description for analysis purposes. The company is building an AI-powered platform for venture capital analysis."
+            type: "startup"
+
+  - name: "Health Check Load Test"
+    weight: 10
+    flow:
+      - get:
+          url: "/health"

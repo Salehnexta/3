@@ -1,0 +1,70 @@
+# Prometheus Configuration for NAE-2
+# Optimized for 9-container production system
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+  external_labels:
+    cluster: 'nae-2'
+    environment: 'production'
+
+# Alerting configuration (placeholder for future alertmanager)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+          # - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  # - "/etc/prometheus/alerts/*.yml"
+
+# Scrape configurations for ONLY running services
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          service: 'prometheus'
+          layer: 'observability'
+
+  # RabbitMQ message broker (Prometheus metrics on port 15692)
+  - job_name: 'rabbitmq'
+    static_configs:
+      - targets: ['nae2-rabbitmq:15692']
+        labels:
+          service: 'message_broker'
+          layer: 'storage'
+    metrics_path: '/metrics'
+
+  # Model Router (FastAPI with Prometheus metrics)
+  - job_name: 'model-router'
+    static_configs:
+      - targets: ['nae2-model-router:7007']
+        labels:
+          service: 'model_router'
+          layer: 'ai_orchestration'
+    metrics_path: '/metrics/'
+
+  # Grafana (self-monitoring)
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['nae2-grafana:3000']
+        labels:
+          service: 'grafana'
+          layer: 'observability'
+    metrics_path: '/metrics'
+
+  # PostgreSQL (via pg_stat_statements if enabled)
+  # Note: Requires postgres_exporter sidecar for full metrics
+  # Currently monitoring via application-level metrics only
+
+  # Redis (via INFO command)
+  # Note: Requires redis_exporter sidecar for Prometheus format
+  # Currently monitoring via application-level metrics only
+
+  # AI Engine, Gateway, Frontend
+  # Note: These services don't expose /metrics endpoints currently
+  # Can be added when Prometheus client libraries are integrated

@@ -1,0 +1,469 @@
+# Market Intelligence & Company Database
+# Auto-updated knowledge base for NEXTA
+
+# Regional Market Data
+regions:
+  mena:
+    total_market_size_usd: "300B"
+    vc_funding_2024: "3.5B"
+    top_sectors:
+      - fintech
+      - ecommerce
+      - logistics
+      - healthtech
+    
+    key_hubs:
+      dubai:
+        startups_count: 4500
+        unicorns: 3
+        focus: fintech, logistics, proptech
+      
+      riyadh:
+        startups_count: 2800
+        unicorns: 1
+        focus: fintech, healthtech, ai
+      
+      cairo:
+        startups_count: 3200
+        unicorns: 0
+        focus: fintech, ecommerce, edtech
+  
+  gcc:
+    total_market_size_usd: "180B"
+    vc_funding_2024: "2.1B"
+    government_support: "very_high"
+    regulatory_ease: "high"
+
+# Company Archetypes to Track
+company_archetypes:
+  seed_stage:
+    criteria:
+      funding_range: [100000, 2000000]
+      team_size: [2, 15]
+      revenue_stage: "pre_revenue_or_early"
+      product_stage: "mvp_or_beta"
+    
+    focus_metrics:
+      - user_growth_rate
+      - engagement_metrics
+      - founder_background
+      - problem_validation
+    
+    red_flags:
+      - "no clear problem statement"
+      - "team conflicts"
+      - "unrealistic projections"
+      - "no user feedback"
+    
+    green_flags:
+      - "strong founder-market fit"
+      - "early traction"
+      - "clear differentiation"
+      - "scalable model"
+  
+  series_a:
+    criteria:
+      funding_range: [2000000, 15000000]
+      team_size: [15, 50]
+      revenue_stage: "revenue_generating"
+      product_stage: "market_fit_proven"
+    
+    focus_metrics:
+      - revenue_growth_mom
+      - customer_acquisition_cost
+      - lifetime_value
+      - churn_rate
+      - unit_economics
+    
+    evaluation_questions:
+      - "هل الـ unit economics إيجابية؟"
+      - "ما هو الـ payback period للـ CAC؟"
+      - "هل الـ retention قوي؟"
+      - "ما هي خطة التوسع؟"
+
+# Sector-Specific Intelligence
+sectors:
+  fintech:
+    mena_market_size: "45B"
+    growth_rate: "25%"
+    penetration: "12%"
+    
+    sub_sectors_priority:
+      payments:
+        priority: "very_high"
+        reason: "low card penetration, high cash usage"
+        examples:
+          - name: "Tabby"
+            stage: "series_c"
+            funding: "200M"
+            model: "BNPL"
+            lesson: "focused on underserved market"
+          
+          - name: "Telr"
+            stage: "growth"
+            funding: "20M"
+            model: "payment gateway"
+            lesson: "B2B focus, recurring revenue"
+      
+      lending:
+        priority: "high"
+        reason: "banking penetration low, SME financing gap"
+        challenges:
+          - "regulatory complexity"
+          - "credit scoring data limited"
+          - "collection infrastructure"
+      
+      wealthtech:
+        priority: "medium"
+        reason: "growing middle class, digital adoption"
+        opportunities:
+          - "robo-advisors"
+          - "micro-investing"
+          - "gold/crypto trading"
+    
+    key_metrics_benchmarks:
+      transaction_volume_growth: ">30% MoM"
+      take_rate: "1.5-3%"
+      customer_acquisition_cost: "<$50"
+      payback_period: "<12 months"
+    
+    regulatory_landscape:
+      uae:
+        ease: "high"
+        sandbox: true
+        licensing_time: "6-12 months"
+      
+      saudi:
+        ease: "medium-high"
+        sandbox: true
+        licensing_time: "8-14 months"
+      
+      egypt:
+        ease: "medium"
+        sandbox: false
+        licensing_time: "12-18 months"
+    
+    companies_to_watch:
+      - name: "Zid"
+        sector: "ecommerce enablement"
+        reason: "solving merchant pain point"
+      
+      - name: "Lean Technologies"
+        sector: "open banking"
+        reason: "infrastructure play"
+      
+      - name: "Tamara"
+        sector: "BNPL"
+        reason: "fast growth, strong unit economics"
+  
+  healthtech:
+    mena_market_size: "28B"
+    growth_rate: "18%"
+    penetration: "8%"
+    
+    sub_sectors_priority:
+      telemedicine:
+        priority: "very_high"
+        reason: "doctor shortage, geographic barriers"
+        examples:
+          - name: "Vezeeta"
+            model: "doctor booking + telemedicine"
+            traction: "6M+ users"
+            lesson: "marketplace model works"
+      
+      pharmacy:
+        priority: "high"
+        reason: "fragmented market, delivery demand"
+        opportunities:
+          - "online pharmacy"
+          - "medication adherence"
+          - "chronic disease management"
+      
+      diagnostics:
+        priority: "medium"
+        reason: "home testing growing"
+        challenges:
+          - "regulatory approval"
+          - "quality control"
+          - "logistics"
+    
+    key_metrics_benchmarks:
+      consultation_completion_rate: ">70%"
+      patient_retention_3m: ">40%"
+      revenue_per_consultation: "$15-30"
+      doctor_utilization: ">60%"
+  
+  ai_ml:
+    mena_market_size: "12B"
+    growth_rate: "45%"
+    adoption_stage: "early"
+    
+    sub_sectors_priority:
+      generative_ai:
+        priority: "very_high"
+        reason: "global trend, local applications"
+        opportunities:
+          - "Arabic language models"
+          - "content generation"
+          - "customer service automation"
+          - "legal/financial document processing"
+      
+      computer_vision:
+        priority: "high"
+        use_cases:
+          - "retail analytics"
+          - "security/surveillance"
+          - "quality control manufacturing"
+          - "healthcare diagnostics"
+      
+      predictive_analytics:
+        priority: "high"
+        applications:
+          - "fraud detection"
+          - "demand forecasting"
+          - "predictive maintenance"
+          - "risk assessment"
+    
+    key_metrics_benchmarks:
+      model_accuracy: ">85%"
+      inference_latency: "<200ms"
+      api_uptime: ">99.9%"
+      cost_per_inference: "<$0.01"
+    
+    companies_to_watch:
+      - name: "Instabase"
+        focus: "document AI"
+        reason: "enterprise adoption"
+      
+      - name: "Hala AI"
+        focus: "Arabic NLP"
+        reason: "language-specific moat"
+
+# Learning & Research Strategy
+research_strategy:
+  data_collection:
+    sources:
+      crunchbase:
+        frequency: "daily"
+        focus: "funding rounds, exits"
+        api_endpoint: "/api/v4/searches/organizations"
+      
+      magnitt:
+        frequency: "daily"
+        focus: "MENA startups"
+        coverage: "seed to series B"
+      
+      wamda:
+        frequency: "weekly"
+        focus: "ecosystem news"
+        type: "news aggregation"
+      
+      linkedin:
+        frequency: "daily"
+        focus: "founder updates, hiring"
+        signals: ["we're hiring", "we raised", "we launched"]
+      
+      techcrunch:
+        frequency: "daily"
+        focus: "global trends"
+        filter: "relevant to MENA"
+  
+  analysis_pipeline:
+    steps:
+      1_collect:
+        action: "scrape/api calls"
+        output: "raw data"
+      
+      2_filter:
+        action: "relevance check"
+        criteria:
+          - sector_match
+          - region_match
+          - stage_match
+          - recency
+      
+      3_enrich:
+        action: "add context"
+        sources:
+          - company website
+          - founder linkedin
+          - product hunt
+          - app stores
+      
+      4_analyze:
+        action: "extract insights"
+        outputs:
+          - market_trend
+          - competitive_landscape
+          - founder_quality
+          - traction_signals
+      
+      5_store:
+        action: "save to knowledge base"
+        destination: "knowledge.documents"
+        metadata:
+          - sector
+          - region
+          - stage
+          - quality_score
+          - relevance_score
+      
+      6_generate_embeddings:
+        action: "create vector embeddings"
+        model: "text-embedding-3-small"
+        storage: "knowledge.doc_chunks"
+  
+  update_triggers:
+    funding_announcement:
+      priority: "immediate"
+      action: "update company profile + notify users"
+    
+    exit_event:
+      priority: "high"
+      action: "analyze + extract lessons"
+    
+    market_report:
+      priority: "medium"
+      action: "update sector intelligence"
+    
+    regulatory_change:
+      priority: "high"
+      action: "update compliance info"
+
+# Company Evaluation Templates
+evaluation_templates:
+  quick_assessment:
+    inputs:
+      - company_name
+      - sector
+      - stage
+      - funding_amount
+      - team_size
+      - revenue_run_rate
+    
+    output: |
+      {{company_name}} - تقييم سريع:
+      
+      📊 الأساسيات:
+      - القطاع: {{sector}}
+      - المرحلة: {{stage}}
+      - التمويل: {{funding_amount}}
+      - الفريق: {{team_size}} شخص
+      
+      💰 الأداء المالي:
+      {{#if revenue_run_rate}}
+      - Revenue run rate: {{revenue_run_rate}}
+      - {{financial_health_indicator}}
+      {{else}}
+      - Pre-revenue (طبيعي لمرحلة {{stage}})
+      {{/if}}
+      
+      🎯 التقييم:
+      {{overall_assessment}}
+      
+      {{#if red_flags}}
+      ⚠️ نقاط حذر:
+      {{#each red_flags}}
+      - {{this}}
+      {{/each}}
+      {{/if}}
+      
+      {{#if green_flags}}
+      ✅ نقاط قوة:
+      {{#each green_flags}}
+      - {{this}}
+      {{/each}}
+      {{/if}}
+  
+  deep_dive:
+    sections:
+      - team_analysis
+      - market_opportunity
+      - product_differentiation
+      - traction_metrics
+      - financial_projections
+      - competitive_landscape
+      - risk_assessment
+      - investment_thesis
+
+# Proactive Insights
+proactive_updates:
+  triggers:
+    user_sector_funding:
+      condition: "new funding in user's sector"
+      template: |
+        {{user_name}}، في خبر جديد في {{sector}}:
+        
+        {{company_name}} حصلت على {{funding_amount}} في جولة {{round}}.
+        
+        {{#if relevant_to_user}}
+        هذا مهم لأن: {{relevance_reason}}
+        {{/if}}
+        
+        تحب تعرف أكثر؟
+    
+    market_trend:
+      condition: "significant trend detected"
+      template: |
+        {{user_name}}، لاحظت trend جديد في {{sector}}:
+        
+        {{trend_description}}
+        
+        {{#if opportunity}}
+        الفرصة: {{opportunity}}
+        {{/if}}
+        
+        {{#if threat}}
+        التحدي: {{threat}}
+        {{/if}}
+    
+    competitor_move:
+      condition: "competitor of user's company makes move"
+      template: |
+        تحديث عن {{competitor_name}}:
+        
+        {{action_taken}}
+        
+        {{#if impact_on_user}}
+        التأثير المحتمل: {{impact_on_user}}
+        {{/if}}
+
+# Success Patterns
+success_patterns:
+  regional_winners:
+    pattern_1:
+      name: "Local problem, proven model"
+      examples: ["Careem", "Souq", "Vezeeta"]
+      lesson: "Adapt successful global model to local market"
+    
+    pattern_2:
+      name: "Infrastructure play"
+      examples: ["Lean Technologies", "Paymob"]
+      lesson: "Build the pipes, not just the apps"
+    
+    pattern_3:
+      name: "Underserved segment"
+      examples: ["Tabby", "Tamara"]
+      lesson: "Focus on what banks ignore"
+    
+    pattern_4:
+      name: "Regulatory arbitrage"
+      examples: ["Emerging fintech in UAE"]
+      lesson: "Move to friendly jurisdiction"
+  
+  failure_patterns:
+    pattern_1:
+      name: "Solution looking for problem"
+      warning: "Cool tech, no real pain point"
+    
+    pattern_2:
+      name: "Copycat without differentiation"
+      warning: "Me-too product in crowded market"
+    
+    pattern_3:
+      name: "Premature scaling"
+      warning: "Scaling before PMF"
+    
+    pattern_4:
+      name: "Founder-market mismatch"
+      warning: "Team doesn't understand the market"

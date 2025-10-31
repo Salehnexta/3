@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAE-2 Chat Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .status {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-healthy {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-unhealthy {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .chat-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .message-user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        .message-ai {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .loading.active {
+            display: block;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .metric {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 NAE-2 Chat System</h1>
+        <p class="subtitle">AI-Powered Investment Analysis Platform</p>
+        
+        <div class="status" id="status">
+            <div class="status-item status-healthy">Checking services...</div>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+            <div class="message message-ai">
+                👋 Hello! I'm your AI investment advisor. Ask me anything about startups, market analysis, or investment opportunities.
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="messageInput" 
+                placeholder="Ask about investment opportunities..."
+                onkeypress="if(event.key==='Enter') sendMessage()"
+            />
+            <button onclick="sendMessage()" id="sendBtn">Send</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <span>🤖 AI is thinking...</span>
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-label">Messages</div>
+                <div class="metric-value" id="messageCount">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Avg Response</div>
+                <div class="metric-value" id="avgTime">0s</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Success Rate</div>
+                <div class="metric-value" id="successRate">100%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let messageCount = 0;
+        let totalTime = 0;
+        let successCount = 0;
+
+        // Check service health on load
+        async function checkHealth() {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = '';
+
+            const services = [
+                { name: 'Frontend', url: '/health' },
+                { name: 'Gateway', url: 'http://localhost:80/health' },
+                { name: 'AI Engine', url: 'http://localhost:7001/health' }
+            ];
+
+            for (const service of services) {
+                try {
+                    const response = await fetch(service.url);
+                    const isHealthy = response.ok;
+                    statusDiv.innerHTML += `
+                        <div class="status-item ${isHealthy ? 'status-healthy' : 'status-unhealthy'}">
+                            ${service.name}: ${isHealthy ? '✓ Healthy' : '✗ Unhealthy'}
+                        </div>
+                    `;
+                } catch (error) {
+                    statusDiv.innerHTML += `
+                        <div class="status-item status-unhealthy">
+                            ${service.name}: ✗ Unreachable
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const chatBox = document.getElementById('chatBox');
+            const loading = document.getElementById('loading');
+            const sendBtn = document.getElementById('sendBtn');
+
+            // Add user message
+            chatBox.innerHTML += `
+                <div class="message message-user">${message}</div>
+            `;
+            input.value = '';
+            sendBtn.disabled = true;
+            loading.classList.add('active');
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const startTime = Date.now();
+
+            try {
+                const response = await fetch('http://localhost:80/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Correlation-Id': generateUUID(),
+                        'X-Request-Id': generateUUID()
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        test: false
+                    })
+                });
+
+                const data = await response.json();
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+
+                if (response.ok && data.reply) {
+                    chatBox.innerHTML += `
+                        <div class="message message-ai">${data.reply}</div>
+                    `;
+                    successCount++;
+                } else {
+                    chatBox.innerHTML += `
+                        <div class="message message-ai">❌ Error: ${data.error || 'Unknown error'}</div>
+                    `;
+                }
+
+                messageCount++;
+                totalTime += parseFloat(elapsed);
+                updateMetrics();
+
+            } catch (error) {
+                chatBox.innerHTML += `
+                    <div class="message message-ai">❌ Connection error: ${error.message}</div>
+                `;
+                messageCount++;
+            } finally {
+                loading.classList.remove('active');
+                sendBtn.disabled = false;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        function updateMetrics() {
+            document.getElementById('messageCount').textContent = messageCount;
+            document.getElementById('avgTime').textContent = 
+                messageCount > 0 ? (totalTime / messageCount).toFixed(1) + 's' : '0s';
+            document.getElementById('successRate').textContent = 
+                messageCount > 0 ? Math.round((successCount / messageCount) * 100) + '%' : '100%';
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Check health on load
+        checkHealth();
+    </script>
+</body>
+</html>

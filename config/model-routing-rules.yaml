@@ -1,0 +1,30 @@
+# Model routing rules for nae2-model-router
+
+rules:
+  - name: high_complexity
+    condition: complexity == "high" or quality_priority > 0.7
+    model: gpt-4-turbo-preview
+    provider: openai
+    
+  - name: low_cost
+    condition: max_cost < 0.001
+    model: gpt-3.5-turbo
+    provider: openai
+    
+  - name: default
+    condition: true
+    model: gpt-4-turbo-preview
+    provider: openai
+
+fallback_chain:
+  - gpt-4-turbo-preview
+  - claude-3-sonnet
+  - gpt-3.5-turbo
+
+cost_per_1k_tokens:
+  gpt-4-turbo-preview: 0.01
+  gpt-4: 0.03
+  gpt-3.5-turbo: 0.0015
+  claude-3-opus: 0.015
+  claude-3-sonnet: 0.003
+  gemini-pro: 0.00025

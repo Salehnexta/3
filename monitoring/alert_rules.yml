@@ -1,0 +1,47 @@
+groups:
+  - name: ai_engine_alerts
+    rules:
+      - alert: AIEngineHighErrorRate
+        expr: rate(ai_engine_http_request_duration_seconds_count{status_code=~"5.."}[5m]) / rate(ai_engine_http_request_duration_seconds_count[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate in AI Engine"
+          description: "AI Engine error rate > 10% for 5 minutes"
+
+      - alert: AIEngineCircuitBreakerOpen
+        expr: ai_engine_circuit_breaker_state == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Engine circuit breaker is open"
+          description: "OpenAI service is unavailable, requests are failing fast"
+
+      - alert: AIEngineHighQueueSize
+        expr: ai_engine_queue_size > 50
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Engine queue size is high"
+          description: "Too many requests queued, system under load"
+
+      - alert: AIEngineLowCacheHitRate
+        expr: rate(ai_engine_cache_hits_total[5m]) / (rate(ai_engine_cache_hits_total[5m]) + rate(ai_engine_cache_misses_total[5m])) < 0.3
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "Low cache hit rate in AI Engine"
+          description: "Cache hit rate < 30%, consider cache optimization"
+
+      - alert: AIEngineHighTokenUsage
+        expr: rate(ai_engine_openai_tokens_total[5m]) > 100000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High OpenAI token usage"
+          description: "Token usage > 100K per 5 minutes, monitor costs"

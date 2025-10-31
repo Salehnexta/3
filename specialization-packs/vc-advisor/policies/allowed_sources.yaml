@@ -1,0 +1,10 @@
+sources:
+  - arxiv
+  - crunchbase
+  - techcrunch
+  - pitchbook
+  
+rate_limits:
+  arxiv: 100/hour
+  crunchbase: 500/day
+  techcrunch: 1000/day

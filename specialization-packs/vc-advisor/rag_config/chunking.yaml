@@ -1,0 +1,7 @@
+chunk_size: 800
+chunk_overlap: 150
+embedding_model: text-embedding-3-small
+embedding_dimension: 1536
+top_k: 10
+similarity_threshold: 0.7
+recency_boost: 0.1

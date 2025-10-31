@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nae2
+  labels:
+    name: nae2
+    environment: production

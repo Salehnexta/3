@@ -1,0 +1,70 @@
+name: Learning Services CI
+
+on:
+  push:
+    paths:
+      - 'services/rag-learner/**'
+      - 'services/langgraph-orchestrator/**'
+      - 'services/feedback-processor/**'
+      - 'services/skills-autotuner/**'
+      - 'services/connectors/**'
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [rag-learner, langgraph-orchestrator, feedback-processor, skills-autotuner, connectors]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          cd services/${{ matrix.service }}
+          pip install -r requirements.txt
+          pip install black flake8 pytest pytest-cov
+      
+      - name: Lint with flake8
+        run: |
+          cd services/${{ matrix.service }}
+          flake8 app --count --select=E9,F63,F7,F82 --show-source --statistics
+      
+      - name: Format check with black
+        run: |
+          cd services/${{ matrix.service }}
+          black --check app
+      
+      - name: Run tests
+        run: |
+          cd services/${{ matrix.service }}
+          pytest --cov=app --cov-report=xml
+  
+  build-and-push:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Build images
+        run: |
+          docker-compose --profile learning build
+      
+      - name: Test health checks
+        run: |
+          docker-compose --profile learning up -d
+          sleep 60
+          docker ps
+          curl -f http://localhost:7004/health
+          curl -f http://localhost:7003/health
+          curl -f http://localhost:7005/health
+          curl -f http://localhost:7006/health
+          curl -f http://localhost:7008/health

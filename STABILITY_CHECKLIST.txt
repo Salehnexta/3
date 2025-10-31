@@ -1,0 +1,346 @@
+# قائمة استقرار النظام - NAE-2
+# ما يجب فعله لجعل النظام مستقراً وجاهزاً للإنتاج
+
+## 1. الأمان (Security) - أولوية قصوى ⚠️
+
+### أ) المتغيرات البيئية
+□ توليد passwords قوية لجميع الخدمات:
+  - POSTGRES_PASSWORD (استخدم: openssl rand -base64 32)
+  - REDIS_PASSWORD
+  - RABBITMQ_PASSWORD
+  - JWT_SECRET (استخدم: openssl rand -base64 64)
+  - GRAFANA_ADMIN_PASSWORD
+
+□ تأمين OpenAI API Key:
+  - لا تشاركه أبداً
+  - استخدم environment variables فقط
+  - راجع usage limits في OpenAI dashboard
+
+### ب) الشبكة
+□ تفعيل HTTPS/SSL:
+  - ./scripts/generate-ssl-certs.sh
+  - أو استخدم Let's Encrypt: ./scripts/setup-letsencrypt.sh
+
+□ تقييد الوصول:
+  - استخدم firewall
+  - اسمح فقط بالـ ports الضرورية (80, 443)
+  - أغلق ports الداخلية (5432, 6379, 5672)
+
+### ج) قاعدة البيانات
+□ Backup منتظم:
+  - ./scripts/backup-postgres.sh (يومياً)
+  - احفظ backups في مكان آمن خارج السيرفر
+
+□ تشفير البيانات الحساسة:
+  - استخدم pgcrypto للبيانات الحساسة
+  - تشفير user data
+
+
+## 2. الموثوقية (Reliability)
+
+### أ) Health Checks
+□ تفعيل health checks لجميع الخدمات:
+  - كل خدمة لديها /health endpoint
+  - راقب باستخدام Grafana
+
+□ Auto-restart عند الفشل:
+  - docker-compose restart policies موجودة
+  - تحقق من: restart: unless-stopped
+
+### ب) Circuit Breakers
+□ تفعيل circuit breakers:
+  - موجود في ai-engine/core/circuit_breaker.py
+  - تأكد من تفعيله في جميع API calls
+
+□ Timeouts مناسبة:
+  - AI requests: 30s max
+  - Database queries: 10s max
+  - External APIs: 15s max
+
+### ج) Rate Limiting
+□ تطبيق rate limits:
+  - RATE_LIMIT_PER_MINUTE=60
+  - RATE_LIMIT_PER_HOUR=1000
+  - حماية من DDoS
+
+### د) Error Handling
+□ Graceful degradation:
+  - fallback responses عند فشل AI
+  - cached responses عند فشل DB
+  - error messages واضحة للمستخدم
+
+
+## 3. الأداء (Performance)
+
+### أ) Caching
+□ تحسين Redis caching:
+  - TTL مناسب (5-30 دقيقة)
+  - Cache invalidation عند التحديثات
+  - راقب hit/miss ratio
+
+□ Database query optimization:
+  - استخدم EXPLAIN ANALYZE
+  - أضف indexes للـ queries البطيئة
+  - راقب slow queries
+
+### ب) Resource Limits
+□ تحديد موارد Docker:
+  - CPU limits
+  - Memory limits
+  - راقب استخدام الموارد في Grafana
+
+□ Connection pooling:
+  - PostgreSQL: max_connections
+  - Redis: connection pool
+  - RabbitMQ: channel limits
+
+### ج) Embeddings
+□ Batch processing:
+  - لا تُنشئ embeddings واحد واحد
+  - استخدم batches (10-50 texts)
+  - Cache embeddings المكررة
+
+
+## 4. المراقبة (Monitoring)
+
+### أ) Metrics
+□ راقب في Grafana (http://localhost:3001):
+  - Response times
+  - Error rates
+  - Resource usage (CPU, Memory, Disk)
+  - Database connections
+  - Cache hit rates
+
+□ Alerts:
+  - تفعيل alerts في config/alerts.yml
+  - إشعارات عند:
+    * Error rate > 5%
+    * Response time > 10s
+    * Disk usage > 80%
+    * Memory usage > 90%
+
+### ب) Logging
+□ Structured logging:
+  - استخدم structlog (موجود)
+  - Log levels مناسبة (INFO في production)
+  - Log rotation (logrotate.conf موجود)
+
+□ Centralized logs:
+  - جمع logs من جميع الخدمات
+  - استخدم ELK stack أو Loki (اختياري)
+
+### ج) Tracing
+□ Distributed tracing:
+  - تتبع requests عبر الخدمات
+  - استخدم Jaeger أو Zipkin (اختياري)
+
+
+## 5. البيانات (Data Management)
+
+### أ) Backups
+□ استراتيجية backup:
+  - Daily: ./scripts/backup-postgres.sh
+  - Weekly: full backup
+  - Monthly: archive
+  - احتفظ بـ 30 يوم على الأقل
+
+□ اختبار Restore:
+  - اختبر restore شهرياً
+  - ./scripts/restore-postgres.sh
+
+### ب) Data Quality
+□ Validation:
+  - تحقق من جودة embeddings
+  - راقب quality_score في documents
+  - احذف documents منخفضة الجودة
+
+□ Cleanup:
+  - احذف old conversations (> 6 months)
+  - أرشف old documents
+  - نظف Redis cache دورياً
+
+
+## 6. التوسع (Scalability)
+
+### أ) Horizontal Scaling
+□ استعد للتوسع:
+  - استخدم load balancer (nginx موجود)
+  - Database replication (master-slave)
+  - Redis cluster (للمستقبل)
+
+□ Stateless services:
+  - لا تخزن state في containers
+  - استخدم Redis/DB للـ state
+
+### ب) Database Optimization
+□ pgvector optimization:
+  - راجع ivfflat index parameters
+  - lists=200 مناسب لـ <100K vectors
+  - زد إلى 500-1000 عند النمو
+
+□ Partitioning:
+  - partition conversations by date
+  - partition documents by domain
+
+
+## 7. التحديثات (Updates)
+
+### أ) Deployment
+□ Zero-downtime deployment:
+  - استخدم blue-green deployment
+  - أو rolling updates
+  - اختبر في staging أولاً
+
+□ Version control:
+  - Git tags للـ releases
+  - Changelog واضح
+  - Rollback plan جاهز
+
+### ب) Dependencies
+□ تحديث منتظم:
+  - Security patches شهرياً
+  - Minor updates ربع سنوياً
+  - Major updates سنوياً
+  - اختبر قبل التطبيق
+
+
+## 8. التوثيق (Documentation)
+
+□ API Documentation:
+  - استخدم OpenAPI/Swagger
+  - وثق جميع endpoints
+  - أمثلة واضحة
+
+□ Runbooks:
+  - كيفية التعامل مع incidents
+  - خطوات troubleshooting
+  - contacts للدعم
+
+□ Architecture docs:
+  - حدّث ARCHITECTURE.md
+  - Data flow diagrams
+  - Decision records
+
+
+## 9. الاختبار (Testing)
+
+### أ) Automated Tests
+□ Unit tests:
+  - pytest للـ Python services
+  - jest للـ Node.js services
+  - Coverage > 80%
+
+□ Integration tests:
+  - اختبر تكامل الخدمات
+  - ./scripts/test-e2e-dataflow.sh
+
+□ Load testing:
+  - اختبر تحت ضغط
+  - استخدم k6 أو locust
+  - حدد max capacity
+
+### ب) Chaos Engineering
+□ اختبار الفشل:
+  - أوقف خدمة عشوائياً
+  - تحقق من recovery
+  - راجع logs والـ alerts
+
+
+## 10. الامتثال (Compliance)
+
+□ GDPR/Privacy:
+  - حق المستخدم في حذف بياناته
+  - تشفير PII
+  - Privacy policy واضحة
+
+□ Rate limiting:
+  - حماية من abuse
+  - Fair usage policy
+
+□ Audit logs:
+  - سجل جميع التغييرات الحساسة
+  - من فعل ماذا ومتى
+
+
+## ✅ قائمة التحقق السريعة (Quick Checklist)
+
+### قبل الإنتاج:
+□ جميع passwords قوية ومختلفة
+□ HTTPS مفعّل
+□ Backups تعمل تلقائياً
+□ Monitoring و alerts مفعّلة
+□ Rate limiting مطبق
+□ Error handling شامل
+□ Documentation كامل
+□ Tests تمر بنجاح
+□ Load testing تم
+□ Security scan تم
+
+### يومياً:
+□ تحقق من Grafana dashboards
+□ راجع error logs
+□ تحقق من backup status
+□ راقب resource usage
+
+### أسبوعياً:
+□ راجع performance metrics
+□ نظف old data
+□ حدّث dependencies (security patches)
+□ اختبر restore من backup
+
+### شهرياً:
+□ مراجعة أمنية شاملة
+□ تحليل costs
+□ capacity planning
+□ team retrospective
+
+
+## 🚀 الأولويات (Priority Order)
+
+1. **الأمان** (Security) - افعل الآن
+   - Passwords قوية
+   - HTTPS
+   - Backups
+
+2. **المراقبة** (Monitoring) - افعل هذا الأسبوع
+   - Grafana alerts
+   - Log aggregation
+   - Health checks
+
+3. **الأداء** (Performance) - افعل هذا الشهر
+   - Caching optimization
+   - Query optimization
+   - Load testing
+
+4. **التوسع** (Scalability) - خطط للمستقبل
+   - Horizontal scaling
+   - Database replication
+   - CDN
+
+
+## 📞 الدعم والمساعدة
+
+عند حدوث مشكلة:
+1. تحقق من Grafana dashboards
+2. راجع logs: docker logs <service-name>
+3. تحقق من health: curl http://localhost:7001/health
+4. راجع RUNBOOK.md للحلول الشائعة
+5. استخدم ./scripts/validate-system.sh للتشخيص
+
+
+## 🎯 الهدف النهائي
+
+نظام:
+- ✅ آمن (Secure)
+- ✅ موثوق (Reliable) - 99.9% uptime
+- ✅ سريع (Fast) - <3s response time
+- ✅ قابل للتوسع (Scalable)
+- ✅ سهل الصيانة (Maintainable)
+- ✅ مراقب (Monitored)
+- ✅ موثق (Documented)
+
+---
+
+تم إنشاؤه: 2025-10-31
+آخر تحديث: 2025-10-31
+الإصدار: 1.0

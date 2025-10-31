@@ -1,0 +1,176 @@
+# أماكن تخزين المعرفة في NAE-2
+
+## 1. قاعدة البيانات الرئيسية (PostgreSQL + pgvector)
+الموقع: nae2-postgres:5432
+
+### أ) Schema: conversations
+📍 المحادثات والذاكرة قصيرة المدى
+
+- conversations.conversations
+  └─ المحادثات الكاملة (user_id, domain, specialty, satisfaction_score)
+
+- conversations.messages  
+  └─ كل رسالة (role, content, model_used, tokens, cost)
+
+- conversations.context_memory
+  └─ الذاكرة السياقية (user_preference, domain_knowledge, importance_score)
+
+
+### ب) Schema: knowledge
+📍 المعرفة طويلة المدى (RAG)
+
+- knowledge.documents
+  └─ المستندات الكاملة (source, title, content, quality_score, credibility_score)
+  └─ مثال: أوراق بحثية، مقالات، وثائق
+
+- knowledge.doc_chunks
+  └─ قطع المستندات مع embeddings (VECTOR 1536)
+  └─ للبحث الدلالي السريع
+  └─ Index: ivfflat للبحث المتجهي
+
+- knowledge.citations
+  └─ الاستشهادات (doc_id, chunk_id, confidence_score)
+
+- knowledge.trusted_sources
+  └─ المصادر الموثوقة (source_name, credibility_rating)
+
+
+### ج) Schema: learning
+📍 التعلم والتحسين المستمر
+
+- learning.conversation_feedback
+  └─ تقييمات المستخدمين (rating, thumbs_up/down, scores)
+
+- learning.evaluator_scores
+  └─ تقييمات تلقائية (hallucination_score, quality_score)
+
+- learning.bandit_policies
+  └─ سياسات التحسين (variant_config, success_rate, rollout_percentage)
+
+- learning.optimization_log
+  └─ سجل التحسينات (old_config, new_config, impact_assessment)
+
+
+## 2. Redis (ذاكرة مؤقتة سريعة)
+الموقع: nae2-redis:6379
+
+### أ) RAG Cache
+- Key: rag:query:{hash}
+- TTL: 5-30 دقيقة
+- القيمة: نتائج البحث + embeddings
+
+### ب) Session Cache
+- Key: session:{session_id}
+- TTL: 2-5 دقائق
+- القيمة: SSE connections, temporary state
+
+### ج) Deduplication Cache
+- Key: dedup:embedding:{hash}
+- TTL: 7-30 يوم
+- القيمة: منع إعادة حساب embeddings
+
+### د) Policy Cache
+- Key: policy:latest_version
+- Key: policy:{version}
+- القيمة: السياسات الحالية للتطبيق السريع
+
+
+## 3. RL Agent Checkpoints
+الموقع: /app/checkpoints/
+
+### أ) Agent Weights
+- best_agent_{step}.pt
+  └─ policy_net: شبكة السياسة
+  └─ value_net: شبكة القيمة
+  └─ training_steps: عدد خطوات التدريب
+  └─ episode_rewards: المكافآت
+
+### ب) Replay Buffer
+- في الذاكرة (RAM)
+- حجم: 100,000 experience
+- يحتوي: (state, action, reward, next_state, done)
+
+
+## 4. Specialization Pack
+الموقع: /specialization-packs/vc-advisor/
+
+### أ) Prompts
+- prompts/system_prompt.txt
+- prompts/user_prompt_template.txt
+- prompts/deep_research_prompt.txt
+
+### ب) Policies
+- policies/guardrails.yaml
+- policies/budget_limits.yaml
+- policies/quality_thresholds.yaml
+
+### ج) RAG Config
+- rag_config/sources.yaml (allowlist)
+- rag_config/chunking_rules.yaml
+- rag_config/retrieval_params.yaml
+
+
+## 5. Logs (للتعلم من البيانات)
+الموقع: Docker logs + mounted volumes
+
+### أ) Service Logs
+- docker logs nae2-ai-engine
+- docker logs nae2-langgraph-orchestrator
+- docker logs nae2-rag-learner
+
+### ب) Structured Logs
+- /app/logs/ai_engine_logs/
+- /app/logs/feedback_processor_logs/
+- /app/logs/orchestrator_logs/
+
+القيمة: patterns, errors, latencies, models used
+
+
+## 6. RabbitMQ (معرفة مؤقتة في الطريق)
+الموقع: nae2-rabbitmq:5672
+
+### أ) Queues
+- doc.ingested → معلومات عن مستندات جديدة
+- feedback.recorded → تقييمات جديدة
+- policy.updated → تحديثات السياسات
+
+
+## 📊 تدفق المعرفة
+
+### عند إدخال مستند جديد:
+1. RAG Learner → يجلب المستند
+2. يقسمه إلى chunks
+3. يحسب embeddings
+4. يخزن في: knowledge.documents + knowledge.doc_chunks
+5. ينشر: doc.ingested → RabbitMQ
+6. يُبطل: Redis cache
+
+### عند استخدام المعرفة:
+1. User query → AI Engine
+2. يبحث في: Redis cache أولاً
+3. إذا لم يجد → يبحث في: knowledge.doc_chunks (vector search)
+4. يسترجع: أفضل chunks
+5. يخزن في: Redis cache
+6. يستخدم في: توليد الإجابة
+
+### عند التعلم:
+1. User feedback → Feedback Processor
+2. يخزن في: learning.conversation_feedback
+3. يحلل: patterns + quality
+4. يحدّث: learning.bandit_policies
+5. ينشر: policy.updated → RabbitMQ
+6. يطبق: في AI Engine + Orchestrator
+
+
+## 🎯 الخلاصة
+
+المعرفة موزعة بذكاء:
+
+✅ PostgreSQL → المعرفة الدائمة (documents, conversations, feedback)
+✅ Redis → المعرفة المؤقتة السريعة (cache, sessions)
+✅ RL Checkpoints → المعرفة المتعلمة (policies, strategies)
+✅ Specialization Pack → المعرفة المتخصصة (prompts, rules)
+✅ Logs → المعرفة الضمنية (patterns, behaviors)
+✅ RabbitMQ → المعرفة في الحركة (events, updates)
+
+كل نوع معرفة في المكان الأنسب لطبيعته!
